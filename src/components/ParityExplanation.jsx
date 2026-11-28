@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import {
   ArrowLeft,
   Binary,
@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Play,
   Sparkles,
+  Zap,
 } from 'lucide-react';
 import CoinCell from './CoinCell.jsx';
 import CoinGrid from './CoinGrid.jsx';
@@ -31,6 +32,17 @@ export default function ParityExplanation({ onBack, onStartChallenge }) {
   const [labSize, setLabSize] = useState(5);
   const [baseGrid, setBaseGrid] = useState(() => createParityGrid(5));
   const [flippedPos, setFlippedPos] = useState({ row: 1, col: 2 });
+
+  // Animated detection walkthrough state: 'idle' | 'flip' | 'row' | 'col' | 'done'
+  const [animPhase, setAnimPhase] = useState('done');
+  const timersRef = useRef([]);
+
+  const clearAnimTimers = () => {
+    timersRef.current.forEach((id) => clearTimeout(id));
+    timersRef.current = [];
+  };
+
+  useEffect(() => () => clearAnimTimers(), []);
 
   const activeGrid = useMemo(() => {
     if (!flippedPos) return baseGrid;
@@ -55,27 +67,61 @@ export default function ParityExplanation({ onBack, onStartChallenge }) {
   }, [activeGrid, flippedPos]);
 
   const handleSizeSwitch = (size) => {
+    clearAnimTimers();
     setLabSize(size);
     setBaseGrid(createParityGrid(size));
     setFlippedPos({ row: 1, col: 1 });
+    setAnimPhase('done');
   };
 
   const handleNewGrid = () => {
+    clearAnimTimers();
     setBaseGrid(createParityGrid(labSize));
     setFlippedPos(null);
+    setAnimPhase('idle');
+  };
+
+  const handleResetFlip = () => {
+    clearAnimTimers();
+    setFlippedPos(null);
+    setAnimPhase('idle');
   };
 
   const handleLabCoinClick = (r, c) => {
+    clearAnimTimers();
     if (flippedPos && flippedPos.row === r && flippedPos.col === c) {
       setFlippedPos(null);
+      setAnimPhase('idle');
     } else {
       setFlippedPos({ row: r, col: c });
+      setAnimPhase('done');
     }
+  };
+
+  const runAnimatedDemo = () => {
+    clearAnimTimers();
+    const r = Math.floor(Math.random() * labSize);
+    const c = Math.floor(Math.random() * labSize);
+    setFlippedPos({ row: r, col: c });
+    setAnimPhase('flip');
+
+    timersRef.current.push(
+      setTimeout(() => setAnimPhase('row'), 700),
+      setTimeout(() => setAnimPhase('col'), 1450),
+      setTimeout(() => setAnimPhase('done'), 2200)
+    );
   };
 
   const toggleSampleBit = (idx) => {
     setSampleRow((prev) => prev.map((v, i) => (i === idx ? (v === 1 ? 0 : 1) : v)));
   };
+
+  const showOddRow =
+    detected && (animPhase === 'row' || animPhase === 'col' || animPhase === 'done')
+      ? detected.row
+      : null;
+  const showOddCol =
+    detected && (animPhase === 'col' || animPhase === 'done') ? detected.col : null;
 
   return (
     <div className={styles.wrapper}>
@@ -95,9 +141,7 @@ export default function ParityExplanation({ onBack, onStartChallenge }) {
             </span>
           </div>
 
-          <h2 className={styles.mainTitle}>
-            The Mathematics of Hidden Changes
-          </h2>
+          <h2 className={styles.mainTitle}>The Mathematics of Hidden Changes</h2>
           <p className={styles.intro}>
             Explore how <strong>2D Even Parity</strong> turns a grid of black and
             white coins into a self-checking mathematical matrix capable of
@@ -114,9 +158,9 @@ export default function ParityExplanation({ onBack, onStartChallenge }) {
                 Interactive Single-Flip Intersection Lab
               </h3>
               <p className={styles.labSub}>
-                Click any coin below to flip it (0 ↔ 1). Watch exactly one row and
-                one column turn <span className={styles.goldText}>ODD</span> and
-                intersect at the flipped cell.
+                Click any coin below to flip it (0 ↔ 1), or run the{' '}
+                <span className={styles.goldText}>Animated Proof</span> to watch row
+                and column parity localize the change step by step.
               </p>
             </div>
 
@@ -137,8 +181,15 @@ export default function ParityExplanation({ onBack, onStartChallenge }) {
               </div>
               <button
                 type="button"
+                className="btn btn-primary btn-sm"
+                onClick={runAnimatedDemo}
+              >
+                <Zap size={14} /> Animate Proof
+              </button>
+              <button
+                type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={() => setFlippedPos(null)}
+                onClick={handleResetFlip}
                 disabled={!flippedPos}
               >
                 <RotateCcw size={14} /> Reset Flip
@@ -153,6 +204,22 @@ export default function ParityExplanation({ onBack, onStartChallenge }) {
             </div>
           </div>
 
+          {/* Step progress pill indicator */}
+          <div className={styles.stepStrip}>
+            <span className={animPhase === 'flip' ? styles.stepActive : ''}>
+              1. Single Bit Flip
+            </span>
+            <span className={animPhase === 'row' ? styles.stepActive : ''}>
+              2. Scan Row Parities
+            </span>
+            <span className={animPhase === 'col' ? styles.stepActive : ''}>
+              3. Scan Column Parities
+            </span>
+            <span className={animPhase === 'done' && detected ? styles.stepActive : ''}>
+              4. Unique Intersection
+            </span>
+          </div>
+
           <div className={styles.labStage}>
             <div className={styles.labGridArea}>
               <CoinGrid
@@ -161,10 +228,10 @@ export default function ParityExplanation({ onBack, onStartChallenge }) {
                 coinSize={labSize === 4 ? 54 : 44}
                 showLabels
                 showBits
-                oddRow={detected ? detected.row : null}
-                oddCol={detected ? detected.col : null}
+                oddRow={showOddRow}
+                oddCol={showOddCol}
                 highlights={
-                  flippedPos
+                  flippedPos && animPhase === 'done'
                     ? [{ row: flippedPos.row, col: flippedPos.col, type: 'flipped' }]
                     : []
                 }
@@ -180,11 +247,13 @@ export default function ParityExplanation({ onBack, onStartChallenge }) {
                     <div
                       key={r}
                       className={`${styles.parityBadge} ${
-                        p === 1 ? styles.oddBadge : styles.evenBadge
+                        p === 1 && showOddRow === r ? styles.oddBadge : styles.evenBadge
                       }`}
                     >
                       <span>R{r + 1}</span>
-                      <span>{p === 1 ? '1 (ODD)' : '0 (EVEN)'}</span>
+                      <span>
+                        {p === 1 && showOddRow === r ? '1 (ODD)' : p === 1 ? '1 (ODD)' : '0 (EVEN)'}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -197,18 +266,20 @@ export default function ParityExplanation({ onBack, onStartChallenge }) {
                     <div
                       key={c}
                       className={`${styles.parityBadge} ${
-                        p === 1 ? styles.oddBadge : styles.evenBadge
+                        p === 1 && showOddCol === c ? styles.oddBadge : styles.evenBadge
                       }`}
                     >
                       <span>C{c + 1}</span>
-                      <span>{p === 1 ? '1 (ODD)' : '0 (EVEN)'}</span>
+                      <span>
+                        {p === 1 ? '1 (ODD)' : '0 (EVEN)'}
+                      </span>
                     </div>
                   ))}
                 </div>
               </div>
 
               <div className={styles.intersectionBox}>
-                {detected ? (
+                {detected && animPhase === 'done' ? (
                   <>
                     <span className={styles.interLabel}>DETECTED INTERSECTION</span>
                     <strong className={styles.interValue}>
@@ -219,12 +290,26 @@ export default function ParityExplanation({ onBack, onStartChallenge }) {
                       {activeGrid[flippedPos.row][flippedPos.col]}
                     </span>
                   </>
+                ) : detected ? (
+                  <>
+                    <span className={styles.interLabel}>ANALYZING MATRIX</span>
+                    <strong className={styles.interValue}>
+                      {animPhase === 'flip'
+                        ? 'Secret bit flipped…'
+                        : animPhase === 'row'
+                        ? `Odd Row located: Row ${detected.row + 1}`
+                        : `Odd Column located: Column ${detected.col + 1}`}
+                    </strong>
+                    <span className={styles.interNote}>
+                      Scanning parity lines across the grid…
+                    </span>
+                  </>
                 ) : (
                   <>
                     <span className={styles.interLabel}>PARITY STATUS</span>
                     <strong className={styles.interEven}>All Rows &amp; Cols Even</strong>
                     <span className={styles.interNote}>
-                      Click any coin on the board to simulate a hidden flip.
+                      Click any coin on the board or click Animate Proof.
                     </span>
                   </>
                 )}
@@ -235,7 +320,6 @@ export default function ParityExplanation({ onBack, onStartChallenge }) {
 
         {/* ── 6 Concept Cards Grid ── */}
         <div className={styles.conceptsGrid}>
-          {/* 1. Binary Representation */}
           <article className={`${styles.conceptCard} glass-card`}>
             <h3 className={styles.cardTitle}>
               <Binary size={17} className={styles.limeIcon} />
@@ -248,23 +332,22 @@ export default function ParityExplanation({ onBack, onStartChallenge }) {
             <div className={styles.legendRow}>
               <div className={styles.legendItem}>
                 <CoinCell value={1} size={36} showBit />
-                <span>Black = 1</span>
+                <span>Black coin = 1</span>
               </div>
               <div className={styles.legendItem}>
                 <CoinCell value={0} size={36} showBit />
-                <span>White = 0</span>
+                <span>White coin = 0</span>
               </div>
             </div>
           </article>
 
-          {/* 2. Even Parity (Interactive 1D Demo) */}
           <article className={`${styles.conceptCard} glass-card`}>
             <h3 className={styles.cardTitle}>
               <Grid3X3 size={17} className={styles.limeIcon} />
               2. Even Parity (Click to Test)
             </h3>
             <p className={styles.cardBody}>
-              A sequence has <strong>even parity</strong> if the count of black
+              A sequence has <strong>even parity</strong> when the count of black
               coins (<code>1</code>s) is even (<code>sum mod 2 = 0</code>):
             </p>
             <div className={styles.sampleRow}>
@@ -288,7 +371,6 @@ export default function ParityExplanation({ onBack, onStartChallenge }) {
             </div>
           </article>
 
-          {/* 3. Row Parity */}
           <article className={`${styles.conceptCard} glass-card`}>
             <h3 className={styles.cardTitle}>
               <Grid3X3 size={17} className={styles.limeIcon} />
@@ -305,7 +387,6 @@ export default function ParityExplanation({ onBack, onStartChallenge }) {
             </pre>
           </article>
 
-          {/* 4. Column Parity */}
           <article className={`${styles.conceptCard} glass-card`}>
             <h3 className={styles.cardTitle}>
               <Grid3X3 size={17} className={styles.limeIcon} />
@@ -313,8 +394,8 @@ export default function ParityExplanation({ onBack, onStartChallenge }) {
             </h3>
             <p className={styles.cardBody}>
               Next, compute each column&apos;s sum (including the parity column)
-              and append a bottom parity row. The corner bit satisfies both the
-              last row and last column simultaneously!
+              and append a bottom parity row so every column also sums to an even
+              number.
             </p>
             <pre className={styles.miniMatrix}>
 {`Col sums:  2   2   3   2   3
@@ -322,7 +403,6 @@ Parity :   0   0   1   0   1`}
             </pre>
           </article>
 
-          {/* 5. Single-Bit Flip Detection */}
           <article className={`${styles.conceptCard} glass-card`}>
             <h3 className={styles.cardTitle}>
               <FlipVertical size={17} className={styles.limeIcon} />
@@ -332,25 +412,23 @@ Parity :   0   0   1   0   1`}
               Flipping one coin switches <code>0 → 1</code> or{' '}
               <code>1 → 0</code>, shifting its row sum and column sum by{' '}
               <code>±1</code>. Both transition from even to <strong>odd</strong>{' '}
-              parity, proving a change occurred.
+              parity, proving a single error occurred.
             </p>
           </article>
 
-          {/* 6. Intersection Identification */}
           <article className={`${styles.conceptCard} glass-card`}>
             <h3 className={styles.cardTitle}>
               <Crosshair size={17} className={styles.limeIcon} />
-              6. Intersection Localization
+              6. Intersection Identification
             </h3>
             <p className={styles.cardBody}>
               Because only one row and one column turn odd after a single flip,
-              scanning all row parities and column parities yields a unique
-              coordinate: <code>(Odd Row, Odd Column)</code>.
+              scanning all row and column parities yields a unique coordinate:{' '}
+              <code>(Odd Row, Odd Column)</code>.
             </p>
           </article>
         </div>
 
-        {/* ── Footer Actions ── */}
         <div className={styles.footerActions}>
           <button
             type="button"

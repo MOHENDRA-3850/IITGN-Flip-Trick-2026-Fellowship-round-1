@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Shuffle } from 'lucide-react';
+import CustomCursor from './components/CustomCursor.jsx';
 import Navbar from './components/Navbar.jsx';
 import WelcomeScreen from './components/WelcomeScreen.jsx';
 import GameConfiguration from './components/GameConfiguration.jsx';
@@ -16,12 +17,12 @@ import {
 const INITIAL_STATS = { rounds: 0, correct: 0, score: 0 };
 
 const PARTICLES = [
-  { left: '12%', top: '76%', size: 4, duration: '11s', delay: '0s' },
-  { left: '24%', top: '84%', size: 3, duration: '14s', delay: '2s' },
-  { left: '42%', top: '70%', size: 5, duration: '13s', delay: '1s' },
-  { left: '66%', top: '82%', size: 3, duration: '12s', delay: '3.5s' },
-  { left: '78%', top: '74%', size: 4, duration: '15s', delay: '1.5s' },
-  { left: '90%', top: '80%', size: 3, duration: '10s', delay: '4s' },
+  { left: '10%', top: '76%', size: 5, duration: '11s', delay: '0s' },
+  { left: '24%', top: '84%', size: 4, duration: '14s', delay: '2s' },
+  { left: '42%', top: '72%', size: 5, duration: '13s', delay: '1s' },
+  { left: '66%', top: '82%', size: 4, duration: '12s', delay: '3.5s' },
+  { left: '78%', top: '74%', size: 5, duration: '15s', delay: '1.5s' },
+  { left: '90%', top: '80%', size: 4, duration: '10s', delay: '4s' },
 ];
 
 function FlipTransition({ onDone }) {
@@ -33,7 +34,7 @@ function FlipTransition({ onDone }) {
   return (
     <div
       style={{
-        minHeight: 'calc(100vh - 5.25rem)',
+        minHeight: 'calc(100vh - 5.5rem)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -46,12 +47,12 @@ function FlipTransition({ onDone }) {
       >
         <div
           style={{
-            width: 60,
-            height: 60,
+            width: 62,
+            height: 62,
             borderRadius: '50%',
             background: 'rgba(216, 255, 114, 0.14)',
-            border: '1px solid rgba(216, 255, 114, 0.35)',
-            boxShadow: '0 0 28px rgba(216, 255, 114, 0.18)',
+            border: '1px solid rgba(216, 255, 114, 0.38)',
+            boxShadow: '0 0 28px rgba(216, 255, 114, 0.2)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -74,6 +75,7 @@ function FlipTransition({ onDone }) {
 
 export default function App() {
   const [screen, setScreen] = useState('welcome');
+  const [activeSection, setActiveSection] = useState('hero');
   const [learnReturnScreen, setLearnReturnScreen] = useState('welcome');
   const [gridSize, setGridSize] = useState(5);
   const [memTime, setMemTime] = useState(10);
@@ -100,6 +102,7 @@ export default function App() {
     setUserSelection(null);
     setIsLastCorrect(false);
     setLastPoints(0);
+    setActiveSection('hero');
     setScreen('memorize');
   }, [gridSize]);
 
@@ -136,20 +139,43 @@ export default function App() {
   );
 
   // ── Navigation helpers ──
-  const goToConfig = () => setScreen('config');
-  const goToWelcome = () => setScreen('welcome');
+  const goToConfig = () => {
+    setActiveSection('hero');
+    setScreen('config');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const goToWelcome = () => {
+    setActiveSection('hero');
+    setScreen('welcome');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const goToHowItWorks = () => {
+    setActiveSection('how-it-works');
+    setScreen('welcome');
+    window.setTimeout(() => {
+      const el = document.getElementById('how-it-works');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 60);
+  };
+
   const openLearnFrom = (origin) => {
     const safeReturn =
       origin === 'result' || origin === 'config' ? origin : 'welcome';
     setLearnReturnScreen(safeReturn);
     setScreen('learn');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
     <>
-      {/* Subtle cinematic atmospheric backdrop */}
-      <div className="app-backdrop" aria-hidden="true">
-        <div className="app-grid-lines" />
+      <CustomCursor />
+
+      {/* Multi-layered 3D spatial world */}
+      <div className="world-bg" aria-hidden="true">
+        <div className="world-beam" />
+        <div className="world-horizon" />
         {PARTICLES.map((p, idx) => (
           <span
             key={idx}
@@ -166,13 +192,16 @@ export default function App() {
         ))}
       </div>
 
-      {/* Floating glass navigation */}
+      {/* Floating 3D glass navigation */}
       <Navbar
         screen={screen}
+        activeSection={activeSection}
         stats={stats}
-        onHome={goToWelcome}
+        onExplore={goToWelcome}
+        onPlay={startRound}
+        onMathematics={() => openLearnFrom(screen)}
+        onHowItWorks={goToHowItWorks}
         onConfigure={goToConfig}
-        onLearn={() => openLearnFrom(screen)}
       />
 
       <main className="page-shell">

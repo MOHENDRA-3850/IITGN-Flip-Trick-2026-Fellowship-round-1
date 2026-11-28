@@ -4,42 +4,65 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 2px solid transparent;
+  border: none;
+  padding: 0;
+  background: transparent;
   cursor: default;
   flex-shrink: 0;
   outline: none;
-  padding: 0;
-  transform-style: preserve-3d;
   transition:
-    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.24s ease;
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.25s ease;
 }
 
-/* Specular light arc across top edge */
-.coin::before {
-  content: '';
-  position: absolute;
-  inset: 2px;
+/* Polished metallic outer rim */
+.metallicBezel {
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.28) 0%,
-    rgba(255, 255, 255, 0.02) 45%,
-    rgba(0, 0, 0, 0.22) 100%
-  );
-  pointer-events: none;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: box-shadow 0.25s ease, background 0.25s ease;
 }
 
-.innerBevel {
-  width: 70%;
-  height: 70%;
+/* Domed ceramic surface */
+.ceramicDome {
+  position: relative;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+/* Specular catchlight arc */
+.ceramicDome::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(
+    142deg,
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(255, 255, 255, 0.04) 40%,
+    rgba(0, 0, 0, 0.24) 100%
+  );
   pointer-events: none;
-  transition: transform 0.24s ease;
+}
+
+.innerGroove {
+  position: relative;
+  z-index: 1;
+  width: 66%;
+  height: 66%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .bitText {
@@ -49,105 +72,125 @@
   line-height: 1;
 }
 
-/* ── Obsidian Black Coin (1) ── */
-.black {
-  background:
-    radial-gradient(circle at 32% 28%, #344137 0%, #161E18 45%, #070A08 92%);
-  border-color: rgba(143, 191, 101, 0.22);
+/* ── Obsidian Ceramic Coin (1) ── */
+.black .metallicBezel {
+  background: linear-gradient(
+    140deg,
+    rgba(186, 204, 188, 0.45) 0%,
+    rgba(66, 82, 70, 0.8) 45%,
+    rgba(24, 32, 26, 0.95) 100%
+  );
   box-shadow:
-    inset 0 2px 4px rgba(255, 255, 255, 0.14),
-    inset 0 -4px 7px rgba(0, 0, 0, 0.75),
-    0 8px 16px rgba(0, 0, 0, 0.65),
-    0 2px 4px rgba(0, 0, 0, 0.5);
+    inset 0 1px 1px rgba(255, 255, 255, 0.25),
+    0 10px 18px rgba(0, 0, 0, 0.72),
+    0 4px 0 rgba(5, 8, 6, 0.92);
 }
 
-.black .innerBevel {
-  background: radial-gradient(circle at 38% 35%, #222B24, #0A0E0B 80%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
+.black .ceramicDome {
+  background: radial-gradient(circle at 32% 28%, #2E3A30 0%, #141B15 52%, #070A08 96%);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.14),
+    inset 0 -4px 7px rgba(0, 0, 0, 0.75);
+}
+
+.black .innerGroove {
+  background: radial-gradient(circle at 38% 35%, #1E2720, #090C0A 82%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7);
 }
 
 .black .bitText {
-  color: rgba(216, 255, 114, 0.72);
+  color: rgba(216, 255, 114, 0.85);
 }
 
-/* ── Pearl White Coin (0) ── */
-.white {
-  background:
-    radial-gradient(circle at 32% 28%, #FFFFFF 0%, #EDF2EA 52%, #C9D3C7 96%);
-  border-color: rgba(255, 255, 255, 0.72);
+/* ── Pearl-White Ceramic Coin (0) ── */
+.white .metallicBezel {
+  background: linear-gradient(
+    140deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(205, 212, 198, 0.88) 48%,
+    rgba(130, 140, 126, 0.9) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    0 10px 18px rgba(0, 0, 0, 0.54),
+    0 4px 0 rgba(95, 106, 94, 0.88);
+}
+
+.white .ceramicDome {
+  background: radial-gradient(circle at 32% 26%, #FFFFFF 0%, #F4F2EA 56%, #CFD5C9 98%);
   box-shadow:
     inset 0 2px 5px rgba(255, 255, 255, 0.95),
-    inset 0 -4px 8px rgba(96, 114, 98, 0.35),
-    0 8px 16px rgba(0, 0, 0, 0.42),
-    0 2px 5px rgba(0, 0, 0, 0.3);
+    inset 0 -4px 7px rgba(102, 112, 98, 0.3);
 }
 
-.white .innerBevel {
-  background: radial-gradient(circle at 36% 32%, #FFFFFF, #DDE5DA 85%);
+.white .innerGroove {
+  background: radial-gradient(circle at 36% 32%, #FFFFFF, #E5E7DD 86%);
   border: 1px solid rgba(16, 26, 18, 0.12);
-  box-shadow: inset 0 1px 4px rgba(16, 26, 18, 0.14);
+  box-shadow: inset 0 2px 4px rgba(16, 26, 18, 0.15);
 }
 
 .white .bitText {
-  color: rgba(16, 26, 18, 0.65);
+  color: rgba(16, 26, 18, 0.72);
 }
 
-/* ── Interactive 3D Hover & Press ── */
+/* ── Physical Hover & Press Interactions ── */
 .interactive {
   cursor: pointer;
 }
 
 .interactive:hover {
-  transform: translateY(-3px) scale(1.07);
-  border-color: rgba(216, 255, 114, 0.75);
+  transform: translateY(-4px) scale(1.06);
+}
+
+.interactive:hover .metallicBezel {
   box-shadow:
-    0 0 0 3px rgba(216, 255, 114, 0.2),
-    0 12px 22px rgba(0, 0, 0, 0.55);
+    0 0 0 2px rgba(216, 255, 114, 0.72),
+    0 0 20px rgba(216, 255, 114, 0.25),
+    0 14px 24px rgba(0, 0, 0, 0.65);
 }
 
 .interactive:active {
-  transform: translateY(0) scale(0.96);
+  transform: translateY(1px) scale(0.96);
 }
 
-.interactive:focus-visible {
+.interactive:focus-visible .metallicBezel {
   box-shadow: 0 0 0 3px var(--lime), 0 0 18px var(--lime-glow);
 }
 
-/* ── Selected Coin (Challenge Screen) ── */
+/* ── Selected Coin ── */
 .selected {
-  border-color: var(--lime) !important;
-  transform: translateY(-3px) scale(1.08);
-  box-shadow:
-    0 0 0 3.5px var(--lime),
-    0 0 24px var(--lime-glow),
-    0 12px 22px rgba(0, 0, 0, 0.6) !important;
+  transform: translateY(-4px) scale(1.07);
 }
 
-/* ── Highlight States (Result & Math Playground) ── */
-.correct {
-  border-color: var(--lime) !important;
+.selected .metallicBezel {
   box-shadow:
-    0 0 0 3.5px var(--lime),
-    0 0 26px rgba(216, 255, 114, 0.45),
-    0 10px 20px rgba(0, 0, 0, 0.55) !important;
+    0 0 0 3px var(--lime),
+    0 0 26px var(--lime-glow),
+    0 14px 24px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* ── Result & Math Highlight States ── */
+.correct .metallicBezel {
+  box-shadow:
+    0 0 0 3px var(--lime),
+    0 0 28px rgba(216, 255, 114, 0.5),
+    0 12px 22px rgba(0, 0, 0, 0.6) !important;
   animation: coinWin 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.incorrect {
-  border-color: var(--danger) !important;
+.incorrect .metallicBezel {
   box-shadow:
-    0 0 0 3.5px var(--danger),
+    0 0 0 3px var(--danger),
     0 0 22px var(--danger-glow) !important;
 }
 
-.actual,
-.flipped {
-  border-color: var(--gold) !important;
+.actual .metallicBezel,
+.flipped .metallicBezel {
   box-shadow:
-    0 0 0 3.5px var(--gold),
-    0 0 24px var(--gold-glow),
-    0 10px 20px rgba(0, 0, 0, 0.55) !important;
+    0 0 0 3px var(--gold),
+    0 0 26px var(--gold-glow),
+    0 12px 22px rgba(0, 0, 0, 0.6) !important;
 }
 
 @keyframes coinWin {
@@ -155,7 +198,7 @@
     transform: scale(0.92);
   }
   55% {
-    transform: scale(1.14);
+    transform: scale(1.12);
   }
   100% {
     transform: scale(1.04);

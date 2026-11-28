@@ -106,6 +106,8 @@ src/
 │   ├── gameLogic.js
 │   └── gameLogic.test.js
 └── components/
+    ├── CustomCursor.jsx / .module.css
+    ├── Hero3DCanvas.jsx
     ├── Navbar.jsx / .module.css
     ├── WelcomeScreen.jsx / .module.css
     ├── GameConfiguration.jsx / .module.css
@@ -126,8 +128,9 @@ src/
 |---|---|
 | **React 18** | UI framework |
 | **Vite 6** | Build tool & dev server |
+| **Three.js (WebGL)** | Interactive 3D glass & ceramic coin hero instrument |
 | **JavaScript (ES Modules)** | Application & algorithm implementation |
-| **CSS Modules** | Scoped responsive component styling |
+| **CSS Modules** | Scoped 3D glassmorphic component styling |
 | **Lucide React** | Iconography |
 | **Vitest** | Automated unit testing |
 | **Netlify** | Production hosting ([https://iitgn-fliptrick.netlify.app](https://iitgn-fliptrick.netlify.app)) |
