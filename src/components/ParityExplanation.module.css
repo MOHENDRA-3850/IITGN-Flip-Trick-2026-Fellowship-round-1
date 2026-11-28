@@ -1,0 +1,133 @@
+.wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.card {
+  max-width: 700px;
+  width: 100%;
+  position: relative;
+}
+
+.backBtn {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  margin-top: 0.5rem;
+  justify-content: center;
+  text-align: center;
+  flex-wrap: wrap;
+}
+.icon { color: var(--accent); }
+
+.intro {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+/* ── Sections ── */
+.section {
+  margin-bottom: 1.5rem;
+  text-align: left;
+}
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+.section p {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin-bottom: 0.5rem;
+}
+
+.codeBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  margin: 0.5rem 0;
+}
+.black { color: var(--text-primary); }
+.white { color: var(--text-muted); }
+
+.example {
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  margin: 0.5rem 0;
+}
+
+.stepsList {
+  padding-left: 1.25rem;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin: 0.5rem 0;
+}
+.stepsList li {
+  margin-bottom: 0.4rem;
+}
+.stepsList strong {
+  color: var(--text-primary);
+}
+
+.matrix {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+
+.highlight {
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-sm);
+  background: rgba(99,102,241,0.08);
+  border: 1px solid rgba(99,102,241,0.2);
+  font-size: 0.88rem;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: center;
+  margin: 0.75rem 0;
+}
+
+@media (max-width: 480px) {
+  .card { padding: 1.5rem; }
+  .title { font-size: 1.1rem; }
+}

@@ -1,0 +1,65 @@
+.coin {
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  cursor: default;
+  transition: var(--transition);
+  position: relative;
+  flex-shrink: 0;
+  outline: none;
+}
+
+.coin::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* ── Color Variants ── */
+.black {
+  background: radial-gradient(circle at 35% 30%, #334155, #0f172a 75%);
+  border-color: #475569;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 3px 10px rgba(0, 0, 0, 0.4);
+}
+.black::after {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.white {
+  background: radial-gradient(circle at 35% 30%, #ffffff, #e2e8f0 80%);
+  border-color: #94a3b8;
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.8), 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+.white::after {
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+/* ── Interactive ── */
+.interactive {
+  cursor: pointer;
+}
+.interactive:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.interactive:focus-visible {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+/* ── Selected ── */
+.selected {
+  box-shadow: 0 0 0 3.5px var(--accent), 0 0 18px var(--accent-glow) !important;
+  transform: scale(1.06);
+}
+
+/* ── Highlight Types (result screen) ── */
+.correct {
+  box-shadow: 0 0 0 3.5px var(--success), 0 0 22px var(--success-glow) !important;
+}
+.incorrect {
+  box-shadow: 0 0 0 3.5px var(--danger), 0 0 22px var(--danger-glow) !important;
+}
+.actual {
+  box-shadow: 0 0 0 3.5px var(--warning), 0 0 22px rgba(251, 191, 36, 0.35) !important;
+}
