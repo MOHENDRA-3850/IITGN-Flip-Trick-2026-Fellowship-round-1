@@ -106,6 +106,7 @@ src/
 │   ├── gameLogic.js
 │   └── gameLogic.test.js
 └── components/
+    ├── Navbar.jsx / .module.css
     ├── WelcomeScreen.jsx / .module.css
     ├── GameConfiguration.jsx / .module.css
     ├── MemorizationScreen.jsx / .module.css

@@ -7,38 +7,38 @@ export default function ScoreBoard({ stats }) {
 
   return (
     <div className={styles.statsGrid} aria-label="Scoreboard">
-      <Stat icon={<BarChart3 size={16} />} label="Attempts" value={stats.rounds} />
+      <Stat
+        icon={<BarChart3 size={16} />}
+        label="Attempts"
+        value={stats.rounds}
+      />
       <Stat
         icon={<CheckCircle2 size={16} />}
         label="Correct"
         value={stats.correct}
-        color="var(--success)"
+        accent="emerald"
       />
       <Stat
         icon={<Target size={16} />}
         label="Accuracy"
         value={`${accuracy}%`}
-        color="var(--accent)"
+        accent="lime"
       />
       <Stat
         icon={<Award size={16} />}
         label="Score"
         value={stats.score}
-        color="var(--warning)"
+        accent="gold"
       />
     </div>
   );
 }
 
-function Stat({ icon, label, value, color }) {
+function Stat({ icon, label, value, accent }) {
   return (
-    <div className={styles.stat}>
-      <div className={styles.statIcon} style={color ? { color } : undefined}>
-        {icon}
-      </div>
-      <div className={styles.statValue} style={color ? { color } : undefined}>
-        {value}
-      </div>
+    <div className={`${styles.stat} ${accent ? styles[accent] : ''}`}>
+      <div className={styles.statIcon}>{icon}</div>
+      <div className={styles.statValue}>{value}</div>
       <div className={styles.statLabel}>{label}</div>
     </div>
   );

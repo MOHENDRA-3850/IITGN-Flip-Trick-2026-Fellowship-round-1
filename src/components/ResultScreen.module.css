@@ -1,65 +1,95 @@
 .wrapper {
-  min-height: 100vh;
+  min-height: calc(100vh - 5.25rem);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1rem;
+  padding: 1.5rem 1rem 3rem;
 }
 
 .card {
-  max-width: 640px;
+  max-width: 720px;
   width: 100%;
   text-align: center;
+}
+
+.bannerWrap {
+  margin-bottom: 1.35rem;
 }
 
 .resultBadge {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.55rem 1.3rem;
+  gap: 0.55rem;
+  padding: 0.55rem 1.35rem;
   border-radius: 999px;
-  font-size: 0.9rem;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.95rem;
   font-weight: 700;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.65rem;
 }
+
 .correct {
-  color: var(--success);
-  background: rgba(52,211,153,0.12);
-  border: 1px solid rgba(52,211,153,0.25);
+  color: var(--lime);
+  background: rgba(216, 255, 114, 0.12);
+  border: 1px solid rgba(216, 255, 114, 0.35);
+  box-shadow: 0 0 28px rgba(216, 255, 114, 0.18);
+  animation: successPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
 .incorrect {
   color: var(--danger);
-  background: rgba(248,113,113,0.12);
-  border: 1px solid rgba(248,113,113,0.25);
+  background: var(--danger-soft);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+}
+
+@keyframes successPop {
+  0% {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .bannerSub {
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   color: var(--text-secondary);
-  margin-bottom: 1.25rem;
   line-height: 1.6;
 }
+
 .bannerSub strong {
   color: var(--text-primary);
   font-family: 'JetBrains Mono', monospace;
 }
 
-/* ── Grids ── */
+.goldStrong {
+  color: var(--gold) !important;
+}
+
+/* ── Grids Side-by-Side ── */
 .grids {
   display: flex;
   gap: 1.5rem;
   justify-content: center;
   flex-wrap: wrap;
-  margin-bottom: 1rem;
+  margin-bottom: 1.15rem;
 }
+
 .gridBlock {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
 }
+
 .gridLabel {
-  font-size: 0.75rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-muted);
@@ -69,57 +99,48 @@
 .answer {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-sm);
-  background: var(--bg-glass);
-  border: 1px solid var(--border-glass);
-  font-size: 0.85rem;
-  color: var(--warning);
+  gap: 0.45rem;
+  padding: 0.48rem 1rem;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  border: 1px solid rgba(217, 189, 131, 0.28);
+  font-size: 0.84rem;
+  color: var(--gold);
   margin-bottom: 1rem;
   font-family: 'JetBrains Mono', monospace;
 }
 
 .explanation {
-  padding: 0.85rem 1rem;
-  border-radius: var(--radius-sm);
-  background: rgba(99,102,241,0.06);
-  border: 1px solid rgba(99,102,241,0.15);
-  font-size: 0.82rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 0.85rem;
   color: var(--text-secondary);
   line-height: 1.65;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.35rem;
   text-align: left;
 }
-.explanation strong { color: var(--accent); }
 
-/* ── Stats ── */
-.statsGrid {
-  display: flex;
-  justify-content: center;
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
+.explanation strong {
+  color: var(--lime);
 }
-.stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.15rem;
-}
-.statIcon { opacity: 0.8; }
-.statValue { font-size: 1.3rem; font-weight: 800; }
-.statLabel { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
 
-/* ── Actions ── */
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.6rem;
   justify-content: center;
 }
 
-@media (max-width: 480px) {
-  .card { padding: 1.5rem; }
-  .grids { gap: 1rem; }
-  .statsGrid { gap: 1rem; }
+@media (max-width: 520px) {
+  .grids {
+    gap: 1rem;
+  }
+  .actions {
+    flex-direction: column;
+  }
+  .actions .btn {
+    width: 100%;
+  }
 }

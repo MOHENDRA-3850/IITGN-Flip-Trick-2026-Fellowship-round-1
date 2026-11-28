@@ -1,16 +1,17 @@
 import styles from './CoinCell.module.css';
 
 /**
- * A single coin cell in the grid.
+ * A single 3D tactile coin cell in the grid.
  *
  * Props:
- *  - value       : 0 (white) or 1 (black)
- *  - onClick     : optional click handler
- *  - selected    : is this cell the user's current selection?
- *  - highlighted : used in result view to show the flipped cell
- *  - highlightType: 'correct' | 'incorrect' | 'actual'
- *  - interactive : show pointer cursor & hover effects?
- *  - size        : pixel size of the coin (default 56)
+ *  - value         : 0 (pearl white) or 1 (obsidian black)
+ *  - onClick       : optional click handler
+ *  - selected      : is this cell the user's current selection?
+ *  - highlighted   : used in result / math view to show special states
+ *  - highlightType : 'correct' | 'incorrect' | 'actual' | 'flipped'
+ *  - interactive   : show pointer cursor & 3D hover lift?
+ *  - size          : pixel size of the coin (default 56)
+ *  - showBit       : optionally render 1 / 0 micro-index inside coin
  */
 export default function CoinCell({
   value,
@@ -20,6 +21,7 @@ export default function CoinCell({
   highlightType = '',
   interactive = false,
   size = 56,
+  showBit = false,
 }) {
   const coinClass = [
     styles.coin,
@@ -33,11 +35,18 @@ export default function CoinCell({
 
   return (
     <button
+      type="button"
       className={coinClass}
       style={{ width: size, height: size }}
       onClick={onClick}
       disabled={!interactive}
-      aria-label={`Cell ${value === 1 ? 'black' : 'white'}${selected ? ', selected' : ''}`}
-    />
+      aria-label={`Coin ${value === 1 ? 'black (1)' : 'white (0)'}${
+        selected ? ', selected' : ''
+      }`}
+    >
+      <span className={styles.innerBevel} aria-hidden="true">
+        {showBit ? <span className={styles.bitText}>{value}</span> : null}
+      </span>
+    </button>
   );
 }

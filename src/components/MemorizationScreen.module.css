@@ -1,65 +1,134 @@
 .wrapper {
-  min-height: 100vh;
+  position: relative;
+  min-height: calc(100vh - 5.25rem);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1rem;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.stageGlow {
+  position: absolute;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(216, 255, 114, 0.12), transparent 70%);
+  filter: blur(50px);
+  pointer-events: none;
 }
 
 .card {
-  max-width: 540px;
+  position: relative;
+  z-index: 1;
+  max-width: 580px;
   width: 100%;
   text-align: center;
 }
 
-.header {
+.topBar {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  justify-content: center;
-  margin-bottom: 0.5rem;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
-.header h2 { font-size: 1.3rem; font-weight: 700; }
-.icon { color: var(--accent); }
+
+.phasePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.9rem;
+  border-radius: 999px;
+  background: var(--lime-soft);
+  border: 1px solid rgba(216, 255, 114, 0.3);
+  color: var(--lime);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Circular SVG Timer */
+.ringWrap {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ringSvg {
+  width: 56px;
+  height: 56px;
+  transform: rotate(-90deg);
+}
+
+.ringTrack {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 4;
+}
+
+.ringFill {
+  fill: none;
+  stroke: var(--lime);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+  filter: drop-shadow(0 0 6px rgba(216, 255, 114, 0.55));
+}
+
+.ringText {
+  position: absolute;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.title {
+  font-size: 1.45rem;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
 
 .hint {
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
   margin-bottom: 1.25rem;
 }
 
-/* Timer */
-.timerBar {
+.progressTrack {
   width: 100%;
-  height: 6px;
-  background: rgba(255,255,255,0.08);
+  height: 5px;
   border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
   overflow: hidden;
-  margin-bottom: 0.5rem;
-}
-.timerFill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent-bright), var(--accent));
-  border-radius: 999px;
-  transition: width 1s linear;
-}
-.timerLabel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  font-size: 0.8rem;
-  color: var(--accent);
-  font-weight: 600;
   margin-bottom: 1.5rem;
-  font-family: 'JetBrains Mono', monospace;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--emerald), var(--lime));
+  box-shadow: 0 0 12px rgba(216, 255, 114, 0.45);
+  transition: width 1s linear;
 }
 
 .gridContainer {
   display: flex;
   justify-content: center;
+  margin-bottom: 1.15rem;
 }
 
-@media (max-width: 480px) {
-  .card { padding: 1.5rem; }
+.lockFooter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
 }

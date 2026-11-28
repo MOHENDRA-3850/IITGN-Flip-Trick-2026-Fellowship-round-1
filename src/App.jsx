@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Shuffle } from 'lucide-react';
+import Navbar from './components/Navbar.jsx';
 import WelcomeScreen from './components/WelcomeScreen.jsx';
 import GameConfiguration from './components/GameConfiguration.jsx';
 import MemorizationScreen from './components/MemorizationScreen.jsx';
@@ -14,6 +15,15 @@ import {
 
 const INITIAL_STATS = { rounds: 0, correct: 0, score: 0 };
 
+const PARTICLES = [
+  { left: '12%', top: '76%', size: 4, duration: '11s', delay: '0s' },
+  { left: '24%', top: '84%', size: 3, duration: '14s', delay: '2s' },
+  { left: '42%', top: '70%', size: 5, duration: '13s', delay: '1s' },
+  { left: '66%', top: '82%', size: 3, duration: '12s', delay: '3.5s' },
+  { left: '78%', top: '74%', size: 4, duration: '15s', delay: '1.5s' },
+  { left: '90%', top: '80%', size: 3, duration: '10s', delay: '4s' },
+];
+
 function FlipTransition({ onDone }) {
   useEffect(() => {
     const timer = setTimeout(onDone, 1000);
@@ -23,7 +33,7 @@ function FlipTransition({ onDone }) {
   return (
     <div
       style={{
-        minHeight: '100vh',
+        minHeight: 'calc(100vh - 5.25rem)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -32,29 +42,30 @@ function FlipTransition({ onDone }) {
     >
       <div
         className="glass-card animate-in"
-        style={{ maxWidth: 420, width: '100%', textAlign: 'center' }}
+        style={{ maxWidth: 440, width: '100%', textAlign: 'center' }}
       >
         <div
           style={{
-            width: 56,
-            height: 56,
+            width: 60,
+            height: 60,
             borderRadius: '50%',
-            background: 'rgba(99, 102, 241, 0.14)',
-            border: '1px solid rgba(99, 102, 241, 0.3)',
+            background: 'rgba(216, 255, 114, 0.14)',
+            border: '1px solid rgba(216, 255, 114, 0.35)',
+            boxShadow: '0 0 28px rgba(216, 255, 114, 0.18)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            margin: '0 auto 1rem',
-            color: 'var(--accent)',
+            margin: '0 auto 1.15rem',
+            color: 'var(--lime)',
           }}
         >
           <Shuffle size={24} />
         </div>
-        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.5rem' }}>
+        <h2 style={{ fontSize: '1.35rem', fontWeight: 700, marginBottom: '0.5rem' }}>
           Secret Flip in Progress…
         </h2>
         <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-          One coin has been flipped. Get ready to inspect the grid.
+          One coin has been secretly flipped. Inspect the modified matrix next.
         </p>
       </div>
     </div>
@@ -128,69 +139,104 @@ export default function App() {
   const goToConfig = () => setScreen('config');
   const goToWelcome = () => setScreen('welcome');
   const openLearnFrom = (origin) => {
-    setLearnReturnScreen(origin);
+    const safeReturn =
+      origin === 'result' || origin === 'config' ? origin : 'welcome';
+    setLearnReturnScreen(safeReturn);
     setScreen('learn');
   };
 
   return (
     <>
-      {screen === 'welcome' && (
-        <WelcomeScreen
-          onStart={goToConfig}
-          onLearn={() => openLearnFrom('welcome')}
-        />
-      )}
+      {/* Subtle cinematic atmospheric backdrop */}
+      <div className="app-backdrop" aria-hidden="true">
+        <div className="app-grid-lines" />
+        {PARTICLES.map((p, idx) => (
+          <span
+            key={idx}
+            className="particle"
+            style={{
+              left: p.left,
+              top: p.top,
+              width: p.size,
+              height: p.size,
+              animationDuration: p.duration,
+              animationDelay: p.delay,
+            }}
+          />
+        ))}
+      </div>
 
-      {screen === 'config' && (
-        <GameConfiguration
-          gridSize={gridSize}
-          setGridSize={setGridSize}
-          memTime={memTime}
-          setMemTime={setMemTime}
-          difficulty={difficulty}
-          setDifficulty={setDifficulty}
-          onStartChallenge={startRound}
-          onBack={goToWelcome}
-        />
-      )}
+      {/* Floating glass navigation */}
+      <Navbar
+        screen={screen}
+        stats={stats}
+        onHome={goToWelcome}
+        onConfigure={goToConfig}
+        onLearn={() => openLearnFrom(screen)}
+      />
 
-      {screen === 'memorize' && (
-        <MemorizationScreen
-          grid={originalGrid}
-          duration={memTime}
-          onTimerEnd={onMemorizationEnd}
-        />
-      )}
+      <main className="page-shell">
+        {screen === 'welcome' && (
+          <WelcomeScreen
+            onStart={goToConfig}
+            onLearn={() => openLearnFrom('welcome')}
+          />
+        )}
 
-      {screen === 'flip' && <FlipTransition onDone={onFlipDone} />}
+        {screen === 'config' && (
+          <GameConfiguration
+            gridSize={gridSize}
+            setGridSize={setGridSize}
+            memTime={memTime}
+            setMemTime={setMemTime}
+            difficulty={difficulty}
+            setDifficulty={setDifficulty}
+            onStartChallenge={startRound}
+            onBack={goToWelcome}
+          />
+        )}
 
-      {screen === 'challenge' && (
-        <ChallengeScreen
-          grid={modifiedGrid}
-          gridSize={gridSize}
-          onSubmit={onSubmitAnswer}
-        />
-      )}
+        {screen === 'memorize' && (
+          <MemorizationScreen
+            grid={originalGrid}
+            duration={memTime}
+            onTimerEnd={onMemorizationEnd}
+          />
+        )}
 
-      {screen === 'result' && (
-        <ResultScreen
-          originalGrid={originalGrid}
-          modifiedGrid={modifiedGrid}
-          flippedCoord={flippedCoord}
-          userSelection={userSelection}
-          isCorrect={isLastCorrect}
-          lastPoints={lastPoints}
-          stats={stats}
-          onPlayAgain={startRound}
-          onChangeSize={goToConfig}
-          onHome={goToWelcome}
-          onLearn={() => openLearnFrom('result')}
-        />
-      )}
+        {screen === 'flip' && <FlipTransition onDone={onFlipDone} />}
 
-      {screen === 'learn' && (
-        <ParityExplanation onBack={() => setScreen(learnReturnScreen)} />
-      )}
+        {screen === 'challenge' && (
+          <ChallengeScreen
+            grid={modifiedGrid}
+            gridSize={gridSize}
+            onSubmit={onSubmitAnswer}
+          />
+        )}
+
+        {screen === 'result' && (
+          <ResultScreen
+            originalGrid={originalGrid}
+            modifiedGrid={modifiedGrid}
+            flippedCoord={flippedCoord}
+            userSelection={userSelection}
+            isCorrect={isLastCorrect}
+            lastPoints={lastPoints}
+            stats={stats}
+            onPlayAgain={startRound}
+            onChangeSize={goToConfig}
+            onHome={goToWelcome}
+            onLearn={() => openLearnFrom('result')}
+          />
+        )}
+
+        {screen === 'learn' && (
+          <ParityExplanation
+            onBack={() => setScreen(learnReturnScreen)}
+            onStartChallenge={goToConfig}
+          />
+        )}
+      </main>
     </>
   );
 }

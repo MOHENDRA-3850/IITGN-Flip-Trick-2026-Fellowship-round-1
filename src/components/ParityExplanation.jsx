@@ -1,147 +1,373 @@
-import { ArrowLeft, Binary, Grid3X3, FlipVertical, Search, Lightbulb } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import {
+  ArrowLeft,
+  Binary,
+  Grid3X3,
+  FlipVertical,
+  Crosshair,
+  RefreshCw,
+  RotateCcw,
+  Play,
+  Sparkles,
+} from 'lucide-react';
+import CoinCell from './CoinCell.jsx';
+import CoinGrid from './CoinGrid.jsx';
+import {
+  createParityGrid,
+  flipCellAt,
+  calculateRowParity,
+  calculateColumnParity,
+  identifyFlippedCell,
+} from '../utils/gameLogic.js';
 import styles from './ParityExplanation.module.css';
 
-export default function ParityExplanation({ onBack }) {
+export default function ParityExplanation({ onBack, onStartChallenge }) {
+  // Interactive 1D row parity demo
+  const [sampleRow, setSampleRow] = useState([1, 0, 1, 0]);
+  const sampleSum = sampleRow.reduce((a, b) => a + b, 0);
+  const sampleParity = calculateRowParity(sampleRow);
+
+  // Interactive 2D single-flip parity lab
+  const [labSize, setLabSize] = useState(5);
+  const [baseGrid, setBaseGrid] = useState(() => createParityGrid(5));
+  const [flippedPos, setFlippedPos] = useState({ row: 1, col: 2 });
+
+  const activeGrid = useMemo(() => {
+    if (!flippedPos) return baseGrid;
+    return flipCellAt(baseGrid, flippedPos.row, flippedPos.col);
+  }, [baseGrid, flippedPos]);
+
+  const rowParities = useMemo(
+    () => activeGrid.map((r) => calculateRowParity(r)),
+    [activeGrid]
+  );
+  const colParities = useMemo(
+    () =>
+      Array.from({ length: activeGrid.length }, (_, c) =>
+        calculateColumnParity(activeGrid, c)
+      ),
+    [activeGrid]
+  );
+
+  const detected = useMemo(() => {
+    if (!flippedPos) return null;
+    return identifyFlippedCell(activeGrid);
+  }, [activeGrid, flippedPos]);
+
+  const handleSizeSwitch = (size) => {
+    setLabSize(size);
+    setBaseGrid(createParityGrid(size));
+    setFlippedPos({ row: 1, col: 1 });
+  };
+
+  const handleNewGrid = () => {
+    setBaseGrid(createParityGrid(labSize));
+    setFlippedPos(null);
+  };
+
+  const handleLabCoinClick = (r, c) => {
+    if (flippedPos && flippedPos.row === r && flippedPos.col === c) {
+      setFlippedPos(null);
+    } else {
+      setFlippedPos({ row: r, col: c });
+    }
+  };
+
+  const toggleSampleBit = (idx) => {
+    setSampleRow((prev) => prev.map((v, i) => (i === idx ? (v === 1 ? 0 : 1) : v)));
+  };
+
   return (
     <div className={styles.wrapper}>
-      <div className={`${styles.card} glass-card animate-in`}>
-        <button className={`btn btn-secondary btn-sm ${styles.backBtn}`} onClick={onBack}>
-          <ArrowLeft size={16} /> Back
-        </button>
+      <div className={styles.container}>
+        <div className={`${styles.heroPanel} glass-card animate-in`}>
+          <div className={styles.topRow}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={onBack}
+            >
+              <ArrowLeft size={15} /> Back
+            </button>
 
-        <h2 className={styles.title}>
-          <Lightbulb size={22} className={styles.icon} />
-          The Mathematics Behind the Flip Trick
-        </h2>
-
-        <p className={styles.intro}>
-          The Flip Trick is based on a foundational concept from information theory
-          called <strong>2D Even Parity</strong>. It enables us to detect <em>and</em>{' '}
-          pinpoint a single flipped bit in a grid.
-        </p>
-
-        {/* ── Section 1: Binary Representation ── */}
-        <Section icon={<Binary size={18} />} title="1. Binary Representation">
-          <p>Every coin in the grid is encoded as a binary value:</p>
-          <div className={styles.codeBlock}>
-            <span className={styles.black}>● Black coin = 1</span>
-            <span className={styles.white}>○ White coin = 0</span>
+            <span className={styles.pill}>
+              <Sparkles size={13} /> 2D Even Parity Lab
+            </span>
           </div>
-          <p>This turns the coin arrangement into an N × N binary matrix.</p>
-        </Section>
 
-        {/* ── Section 2: Even Parity ── */}
-        <Section icon={<Grid3X3 size={18} />} title="2. Even Parity">
-          <p>
-            A row or column has <strong>even parity</strong> when the count of 1s
-            (black coins) in it is an <em>even</em> integer (0, 2, 4, …).
+          <h2 className={styles.mainTitle}>
+            The Mathematics of Hidden Changes
+          </h2>
+          <p className={styles.intro}>
+            Explore how <strong>2D Even Parity</strong> turns a grid of black and
+            white coins into a self-checking mathematical matrix capable of
+            detecting and pinpointing any single-bit flip.
           </p>
-          <div className={styles.example}>
-            <code>[ 1  0  1  0 ]</code> → sum = 2 (even parity) ✓<br />
-            <code>[ 1  1  1  0 ]</code> → sum = 3 (odd parity)  ✗
+        </div>
+
+        {/* ── Interactive 2D Single-Bit Flip Lab ── */}
+        <section className={`${styles.labCard} glass-card animate-in`}>
+          <div className={styles.labHeader}>
+            <div>
+              <h3 className={styles.labTitle}>
+                <Crosshair size={18} className={styles.limeIcon} />
+                Interactive Single-Flip Intersection Lab
+              </h3>
+              <p className={styles.labSub}>
+                Click any coin below to flip it (0 ↔ 1). Watch exactly one row and
+                one column turn <span className={styles.goldText}>ODD</span> and
+                intersect at the flipped cell.
+              </p>
+            </div>
+
+            <div className={styles.labControls}>
+              <div className={styles.sizeToggle}>
+                {[4, 5].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    className={`${styles.segBtn} ${
+                      labSize === s ? styles.segActive : ''
+                    }`}
+                    onClick={() => handleSizeSwitch(s)}
+                  >
+                    {s}×{s}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setFlippedPos(null)}
+                disabled={!flippedPos}
+              >
+                <RotateCcw size={14} /> Reset Flip
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={handleNewGrid}
+              >
+                <RefreshCw size={14} /> New Grid
+              </button>
+            </div>
           </div>
-        </Section>
 
-        {/* ── Section 3: Row & Column Parity Construction ── */}
-        <Section icon={<Grid3X3 size={18} />} title="3. Row & Column Parity Calculation">
-          <p>
-            To construct a final <strong>N × N</strong> board, we begin with a
-            random <strong>(N−1) × (N−1)</strong> core grid:
-          </p>
-          <ol className={styles.stepsList}>
-            <li>
-              <strong>Row parity column:</strong> Count the black coins (1s) in each row.
-              Append a white coin (0) if the count is even, or a black coin (1) if odd.
-              Every row now has even parity.
-            </li>
-            <li>
-              <strong>Column parity row:</strong> Count the black coins in each column
-              (including the parity column) and append 0 if even, 1 if odd.
-              Every column now has even parity as well.
-            </li>
-          </ol>
-        </Section>
+          <div className={styles.labStage}>
+            <div className={styles.labGridArea}>
+              <CoinGrid
+                grid={activeGrid}
+                interactive
+                coinSize={labSize === 4 ? 54 : 44}
+                showLabels
+                showBits
+                oddRow={detected ? detected.row : null}
+                oddCol={detected ? detected.col : null}
+                highlights={
+                  flippedPos
+                    ? [{ row: flippedPos.row, col: flippedPos.col, type: 'flipped' }]
+                    : []
+                }
+                onCellClick={handleLabCoinClick}
+              />
+            </div>
 
-        {/* ── Section 4: Worked Example ── */}
-        <Section icon={<Lightbulb size={18} />} title="4. Worked Example (4×4 Core → 5×5 Board)">
-          <p>Start with a random 4×4 core:</p>
-          <pre className={styles.matrix}>
-{`  1  0  1  1
-  0  1  1  0
-  1  1  0  1
-  0  0  1  0`}
-          </pre>
-          <p>Step A — Append the row-parity column (rightmost):</p>
-          <pre className={styles.matrix}>
-{`  1  0  1  1 | 1   (sum = 3, odd  → append 1)
-  0  1  1  0 | 0   (sum = 2, even → append 0)
-  1  1  0  1 | 1   (sum = 3, odd  → append 1)
-  0  0  1  0 | 1   (sum = 1, odd  → append 1)`}
-          </pre>
-          <p>Step B — Append the column-parity row (bottom):</p>
-          <pre className={styles.matrix}>
-{`  1  0  1  1  1
-  0  1  1  0  0
-  1  1  0  1  1
-  0  0  1  0  1
-  ─────────────
-  0  0  1  0  1   (col sums: 2, 2, 3, 2, 3 → parities: 0, 0, 1, 0, 1)`}
-          </pre>
-          <p>
-            Notice that every row and every column in this 5×5 board has an even number of 1s. ✓
-          </p>
-          <p>
-            Step C — Suppose <strong>Row 2, Column 3</strong> flips from <code>1</code> to{' '}
-            <code>0</code>:
-          </p>
-          <pre className={styles.matrix}>
-{`  Row 2 becomes: [ 0  1  0  0  0 ] → sum = 1 (ODD!)
-  Col 3 becomes: [ 1  0  0  1  1 ]ᵀ → sum = 3 (ODD!)`}
-          </pre>
-        </Section>
+            <div className={styles.parityReadout}>
+              <div className={styles.readoutBlock}>
+                <h4>Row Parities (mod 2)</h4>
+                <div className={styles.parityList}>
+                  {rowParities.map((p, r) => (
+                    <div
+                      key={r}
+                      className={`${styles.parityBadge} ${
+                        p === 1 ? styles.oddBadge : styles.evenBadge
+                      }`}
+                    >
+                      <span>R{r + 1}</span>
+                      <span>{p === 1 ? '1 (ODD)' : '0 (EVEN)'}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
-        {/* ── Section 5: How a Single Flip Changes Parity ── */}
-        <Section icon={<FlipVertical size={18} />} title="5. How a Single Flip Changes Parity">
-          <p>
-            Flipping one coin switches one value between <code>0</code> and <code>1</code>.
-            This changes the sum of black coins in its row by ±1 and in its column by ±1,
-            turning <strong>exactly one row</strong> and <strong>exactly one column</strong>{' '}
-            from even to odd parity.
-          </p>
-        </Section>
+              <div className={styles.readoutBlock}>
+                <h4>Column Parities (mod 2)</h4>
+                <div className={styles.parityList}>
+                  {colParities.map((p, c) => (
+                    <div
+                      key={c}
+                      className={`${styles.parityBadge} ${
+                        p === 1 ? styles.oddBadge : styles.evenBadge
+                      }`}
+                    >
+                      <span>C{c + 1}</span>
+                      <span>{p === 1 ? '1 (ODD)' : '0 (EVEN)'}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
-        {/* ── Section 6: Intersection Identifies the Cell ── */}
-        <Section icon={<Search size={18} />} title="6. Error Detection & Localization">
-          <ol className={styles.stepsList}>
-            <li>Scan each row to find the unique row with <em>odd</em> parity.</li>
-            <li>Scan each column to find the unique column with <em>odd</em> parity.</li>
-            <li>Their <strong>intersection</strong> uniquely identifies the flipped cell.</li>
-          </ol>
-          <div className={styles.highlight}>
-            Odd Row (Row 2) ∩ Odd Column (Col 3) = Changed Cell (Row 2, Col 3)
+              <div className={styles.intersectionBox}>
+                {detected ? (
+                  <>
+                    <span className={styles.interLabel}>DETECTED INTERSECTION</span>
+                    <strong className={styles.interValue}>
+                      Row {detected.row + 1} ∩ Column {detected.col + 1}
+                    </strong>
+                    <span className={styles.interNote}>
+                      Flipped bit: {baseGrid[flippedPos.row][flippedPos.col]} →{' '}
+                      {activeGrid[flippedPos.row][flippedPos.col]}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className={styles.interLabel}>PARITY STATUS</span>
+                    <strong className={styles.interEven}>All Rows &amp; Cols Even</strong>
+                    <span className={styles.interNote}>
+                      Click any coin on the board to simulate a hidden flip.
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
           </div>
-          <p>
-            This is the same mathematical principle behind 2D parity-check codes used in
-            digital memory and communications to detect and correct single-bit errors.
-          </p>
-        </Section>
+        </section>
 
-        <button className="btn btn-primary" onClick={onBack} style={{ marginTop: '1rem', width: '100%' }}>
-          Got it — Back
-        </button>
+        {/* ── 6 Concept Cards Grid ── */}
+        <div className={styles.conceptsGrid}>
+          {/* 1. Binary Representation */}
+          <article className={`${styles.conceptCard} glass-card`}>
+            <h3 className={styles.cardTitle}>
+              <Binary size={17} className={styles.limeIcon} />
+              1. Binary Representation
+            </h3>
+            <p className={styles.cardBody}>
+              Each coin encodes a single binary bit, turning the board into an{' '}
+              <code>N × N</code> binary matrix:
+            </p>
+            <div className={styles.legendRow}>
+              <div className={styles.legendItem}>
+                <CoinCell value={1} size={36} showBit />
+                <span>Black = 1</span>
+              </div>
+              <div className={styles.legendItem}>
+                <CoinCell value={0} size={36} showBit />
+                <span>White = 0</span>
+              </div>
+            </div>
+          </article>
+
+          {/* 2. Even Parity (Interactive 1D Demo) */}
+          <article className={`${styles.conceptCard} glass-card`}>
+            <h3 className={styles.cardTitle}>
+              <Grid3X3 size={17} className={styles.limeIcon} />
+              2. Even Parity (Click to Test)
+            </h3>
+            <p className={styles.cardBody}>
+              A sequence has <strong>even parity</strong> if the count of black
+              coins (<code>1</code>s) is even (<code>sum mod 2 = 0</code>):
+            </p>
+            <div className={styles.sampleRow}>
+              {sampleRow.map((bit, i) => (
+                <CoinCell
+                  key={i}
+                  value={bit}
+                  size={38}
+                  interactive
+                  showBit
+                  onClick={() => toggleSampleBit(i)}
+                />
+              ))}
+              <span
+                className={`${styles.sampleStatus} ${
+                  sampleParity === 0 ? styles.evenBadge : styles.oddBadge
+                }`}
+              >
+                Σ={sampleSum} · {sampleParity === 0 ? 'EVEN' : 'ODD'}
+              </span>
+            </div>
+          </article>
+
+          {/* 3. Row Parity */}
+          <article className={`${styles.conceptCard} glass-card`}>
+            <h3 className={styles.cardTitle}>
+              <Grid3X3 size={17} className={styles.limeIcon} />
+              3. Row Parity Construction
+            </h3>
+            <p className={styles.cardBody}>
+              Starting from a random <code>(N−1) × (N−1)</code> core, append a
+              final parity column: append <code>1</code> if a row&apos;s black-coin
+              count is odd, or <code>0</code> if even.
+            </p>
+            <pre className={styles.miniMatrix}>
+{`1  0  1  1  |  1   (sum=3, odd  → 1)
+0  1  1  0  |  0   (sum=2, even → 0)`}
+            </pre>
+          </article>
+
+          {/* 4. Column Parity */}
+          <article className={`${styles.conceptCard} glass-card`}>
+            <h3 className={styles.cardTitle}>
+              <Grid3X3 size={17} className={styles.limeIcon} />
+              4. Column Parity Construction
+            </h3>
+            <p className={styles.cardBody}>
+              Next, compute each column&apos;s sum (including the parity column)
+              and append a bottom parity row. The corner bit satisfies both the
+              last row and last column simultaneously!
+            </p>
+            <pre className={styles.miniMatrix}>
+{`Col sums:  2   2   3   2   3
+Parity :   0   0   1   0   1`}
+            </pre>
+          </article>
+
+          {/* 5. Single-Bit Flip Detection */}
+          <article className={`${styles.conceptCard} glass-card`}>
+            <h3 className={styles.cardTitle}>
+              <FlipVertical size={17} className={styles.limeIcon} />
+              5. Single-Bit Flip Detection
+            </h3>
+            <p className={styles.cardBody}>
+              Flipping one coin switches <code>0 → 1</code> or{' '}
+              <code>1 → 0</code>, shifting its row sum and column sum by{' '}
+              <code>±1</code>. Both transition from even to <strong>odd</strong>{' '}
+              parity, proving a change occurred.
+            </p>
+          </article>
+
+          {/* 6. Intersection Identification */}
+          <article className={`${styles.conceptCard} glass-card`}>
+            <h3 className={styles.cardTitle}>
+              <Crosshair size={17} className={styles.limeIcon} />
+              6. Intersection Localization
+            </h3>
+            <p className={styles.cardBody}>
+              Because only one row and one column turn odd after a single flip,
+              scanning all row parities and column parities yields a unique
+              coordinate: <code>(Odd Row, Odd Column)</code>.
+            </p>
+          </article>
+        </div>
+
+        {/* ── Footer Actions ── */}
+        <div className={styles.footerActions}>
+          <button
+            type="button"
+            className="btn btn-primary btn-lg"
+            onClick={onStartChallenge}
+          >
+            <Play size={18} /> Try the Challenge
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-lg"
+            onClick={onBack}
+          >
+            <ArrowLeft size={17} /> Return
+          </button>
+        </div>
       </div>
-    </div>
-  );
-}
-
-function Section({ icon, title, children }) {
-  return (
-    <div className={styles.section}>
-      <h3 className={styles.sectionTitle}>
-        {icon}
-        {title}
-      </h3>
-      {children}
     </div>
   );
 }
